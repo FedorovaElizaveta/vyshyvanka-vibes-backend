@@ -2,6 +2,7 @@ import express from 'express';
 import { config } from 'dotenv';
 import cors from 'cors';
 import { connectDB, disconnectDB } from './config/db.ts';
+import router from './routes/index.ts';
 
 config();
 connectDB();
@@ -18,6 +19,8 @@ app.use(cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(router);
 
 const server = app.listen(PORT, () => {
   console.log(`Server is running on port: ${PORT}`);
