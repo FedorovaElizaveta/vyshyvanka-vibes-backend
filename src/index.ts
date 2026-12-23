@@ -1,10 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
-import { config } from 'dotenv';
+import { rateLimit } from 'express-rate-limit';
 import cors from 'cors';
 import { connectDB, disconnectDB } from './config/db.ts';
 import router from './routes/index.ts';
 
-config();
 connectDB();
 
 const PORT = process.env.PORT;

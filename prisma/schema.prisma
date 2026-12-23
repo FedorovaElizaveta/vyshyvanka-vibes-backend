@@ -23,18 +23,18 @@ enum Size {
 
 model Admin {
   id String @id @default(uuid())
-  role Role @default(ADMIN)
   login String @unique
   password String
+  role Role @default(ADMIN)
 }
 
 model User {
   id String @id @default(uuid())
-  role Role @default(USER)
   name String
   email String @unique
   phoneNumber String
   password String
+  role Role @default(USER)
   createdAt DateTime @default(now())
 
   order OrderInfo[]
@@ -48,6 +48,8 @@ model OrderInfo {
   email String
   phoneNumber String
   size Size
+  city String
+  adress String
   completed Boolean @default(false)
 
   user User @relation(fields: [userId], references: [id])
@@ -61,8 +63,10 @@ model CustomOrderInfo {
   email String
   phoneNumber String
   size Size
-  completed Boolean @default(false)
+  city String
+  adress String
   comment String
+  completed Boolean @default(false)
 
   user User @relation(fields: [userId], references: [id])
 }
@@ -73,18 +77,24 @@ model CollectionItem {
   price Int
   photo String
   description String
-  reviews Review[]
   size Size
+  reviews Review[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
 
+model AskQuestion {
+  id String @id @default(uuid())
+  name String
+  phoneNumber String
+  comment String?
 }
 
 model Review {
   id String @id @default(uuid())
   collectionItemId String
   name String
-  userPhoto String
+  userPhoto String?
   comment String
 
   item CollectionItem @relation(fields: [collectionItemId], references: [id])

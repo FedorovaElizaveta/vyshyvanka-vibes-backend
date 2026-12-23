@@ -5,7 +5,7 @@ const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
 });
 
-export const prisma = new PrismaClient({
+const prisma = new PrismaClient({
   adapter,
   log:
     process.env.NODE_ENV === 'development'
@@ -13,7 +13,7 @@ export const prisma = new PrismaClient({
       : ['error'],
 });
 
-export const connectDB = async () => {
+const connectDB = async () => {
   try {
     await prisma.$connect();
     console.log('DB connected via Prisma');
@@ -24,6 +24,8 @@ export const connectDB = async () => {
   }
 };
 
-export const disconnectDB = async () => {
+const disconnectDB = async () => {
   await prisma.$disconnect();
 };
+
+export { prisma, connectDB, disconnectDB };
