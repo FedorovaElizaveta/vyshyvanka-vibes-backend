@@ -8,4 +8,8 @@ router.use('/admin/auth', adminAuthRoutes);
 
 router.use('/auth', userAuthRoutes);
 
+router.get('/', (req, res) => {
+  res.status(200).json({ message: 'Success' });
+});
+
 export default router;

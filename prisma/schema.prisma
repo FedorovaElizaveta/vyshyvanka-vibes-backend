@@ -23,7 +23,8 @@ enum Size {
 
 model Admin {
   id String @id @default(uuid())
-  login String @unique
+  email String @unique
+  login String 
   password String
   role Role @default(ADMIN)
 }
