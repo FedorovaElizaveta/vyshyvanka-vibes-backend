@@ -38,8 +38,8 @@ model User {
   role Role @default(USER)
   createdAt DateTime @default(now())
 
-  order OrderInfo[]
-  customOrder CustomOrderInfo[]
+  orders OrderInfo[]
+  customOrders CustomOrderInfo[]
 }
 
 model OrderInfo {

@@ -83,9 +83,7 @@ const login = async (req: LoginRequest, res: Response) => {
   const admin = await prisma.admin.findUnique({ where: { email } });
 
   if (!admin) {
-    return res
-      .status(404)
-      .json({ error: 'Admin with this email is not found' });
+    return res.status(404).json({ error: 'Cannot find admin with this email' });
   }
 
   const isCorrectPassword = await bcrypt.compare(password, admin.password);
