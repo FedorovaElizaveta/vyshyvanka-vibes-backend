@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import { prisma } from '../config/db.ts';
 import bcrypt from 'bcryptjs';
 import { generateToken } from '../utilts/generateToken.ts';
+import createHttpError from 'http-errors';
 
 interface RegisterRequest extends Request {
   body: {
@@ -26,22 +27,20 @@ const register = async (req: RegisterRequest, res: Response) => {
   console.log(email, login, password, ownerPassword);
 
   if (!email || !login || !password || !ownerPassword) {
-    return res.status(400).json({
-      error:
-        'Invalid values. Values expected for: email, login, password, owner password',
-    });
+    throw createHttpError(
+      400,
+      'Invalid values. Values expected for: email, login, password, owner password',
+    );
   }
 
   if (ownerPassword !== process.env.OWNER_PASSWORD) {
-    return res.status(400).json({ error: 'Invalid owner password' });
+    throw createHttpError(400, 'Invalid owner password');
   }
 
   const adminExists = await prisma.admin.findUnique({ where: { email } });
 
   if (adminExists) {
-    return res
-      .status(400)
-      .json({ error: 'Admin with this email already exists' });
+    throw createHttpError(400, 'Admin with this email already exists');
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -75,21 +74,22 @@ const login = async (req: LoginRequest, res: Response) => {
   const { email, login, password } = req.body;
 
   if (!email || !login || !password) {
-    return res.status(400).json({
-      error: 'Invalid values. Values expected for: email, login, password',
-    });
+    throw createHttpError(
+      400,
+      'Invalid values. Values expected for: email, login, password',
+    );
   }
 
   const admin = await prisma.admin.findUnique({ where: { email } });
 
   if (!admin) {
-    return res.status(404).json({ error: 'Cannot find admin with this email' });
+    throw createHttpError(404, 'Cannot find admin with this email');
   }
 
   const isCorrectPassword = await bcrypt.compare(password, admin.password);
 
   if (login !== admin.login || !isCorrectPassword) {
-    return res.status(400).json({ error: 'Invalid login or password' });
+    throw createHttpError(400, 'Invalid login or password');
   }
 
   res.clearCookie('jwt');

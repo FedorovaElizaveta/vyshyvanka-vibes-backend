@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import { prisma } from '../config/db.ts';
 import bcrypt from 'bcryptjs';
 import { generateToken } from '../utilts/generateToken.ts';
+import createHttpError from 'http-errors';
 
 interface RegisterRequest extends Request {
   body: {
@@ -23,18 +24,16 @@ const register = async (req: RegisterRequest, res: Response) => {
   const { name, email, phoneNumber, password } = req.body;
 
   if (!name || !email || !phoneNumber || !password) {
-    return res.status(400).json({
-      error:
-        'Invalid values. Values expected for: name, email, phone number, password',
-    });
+    throw createHttpError(
+      400,
+      'Invalid values. Values expected for: name, email, phone number, password',
+    );
   }
 
   const userExists = await prisma.user.findUnique({ where: { email } });
 
   if (userExists) {
-    return res
-      .status(400)
-      .json({ error: 'User with this email already exists' });
+    throw createHttpError(400, 'User with this email already exists');
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -76,9 +75,10 @@ const login = async (req: LoginRequest, res: Response) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({
-      error: 'Invalid values. Values expected for: email, password',
-    });
+    throw createHttpError(
+      400,
+      'Invalid values. Values expected for: email, password',
+    );
   }
 
   const user = await prisma.user.findUnique({
@@ -90,13 +90,13 @@ const login = async (req: LoginRequest, res: Response) => {
   });
 
   if (!user) {
-    return res.status(404).json({ error: 'Cannot find user with this email' });
+    throw createHttpError(404, 'Cannot find user with this email');
   }
 
   const isCorrectPassword = await bcrypt.compare(password, user.password);
 
   if (!isCorrectPassword) {
-    return res.status(400).json({ error: 'Invalid email or password' });
+    throw createHttpError(400, 'Invalid email or password');
   }
 
   res.clearCookie('jwt');

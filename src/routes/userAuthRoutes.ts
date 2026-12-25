@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { register, login, logout } from '../controllers/userAuthControllers.ts';
+import { ctrlWrapper } from '../utilts/ctrlWrapper.ts';
 
 const router = Router();
 
-router.post('/register', register);
+router.post('/register', ctrlWrapper(register));
 
-router.post('/login', login);
+router.post('/login', ctrlWrapper(login));
 
-router.post('/logout', logout);
+router.post('/logout', ctrlWrapper(logout));
 
 export default router;
