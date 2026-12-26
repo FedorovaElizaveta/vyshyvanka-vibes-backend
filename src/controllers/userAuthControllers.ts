@@ -26,14 +26,14 @@ const register = async (req: RegisterRequest, res: Response) => {
   if (!name || !email || !phoneNumber || !password) {
     throw createHttpError(
       400,
-      'Invalid values. Values expected for: name, email, phone number, password',
+      'Name, email, phone number, and password are required',
     );
   }
 
   const userExists = await prisma.user.findUnique({ where: { email } });
 
   if (userExists) {
-    throw createHttpError(400, 'User with this email already exists');
+    throw createHttpError(400, 'User with the provided email already exists');
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -75,10 +75,7 @@ const login = async (req: LoginRequest, res: Response) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    throw createHttpError(
-      400,
-      'Invalid values. Values expected for: email, password',
-    );
+    throw createHttpError(400, 'Email and password are required');
   }
 
   const user = await prisma.user.findUnique({
@@ -90,7 +87,7 @@ const login = async (req: LoginRequest, res: Response) => {
   });
 
   if (!user) {
-    throw createHttpError(404, 'Cannot find user with this email');
+    throw createHttpError(404, 'User with the provided email is not found');
   }
 
   const isCorrectPassword = await bcrypt.compare(password, user.password);

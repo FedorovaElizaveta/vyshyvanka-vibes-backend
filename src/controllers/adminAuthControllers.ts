@@ -24,12 +24,10 @@ interface LoginRequest extends Request {
 const register = async (req: RegisterRequest, res: Response) => {
   const { email, login, password, ownerPassword } = req.body;
 
-  console.log(email, login, password, ownerPassword);
-
   if (!email || !login || !password || !ownerPassword) {
     throw createHttpError(
       400,
-      'Invalid values. Values expected for: email, login, password, owner password',
+      'Email, login, password, and owner password are required',
     );
   }
 
@@ -40,7 +38,7 @@ const register = async (req: RegisterRequest, res: Response) => {
   const adminExists = await prisma.admin.findUnique({ where: { email } });
 
   if (adminExists) {
-    throw createHttpError(400, 'Admin with this email already exists');
+    throw createHttpError(400, 'Admin with the provided email already exists');
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -74,16 +72,13 @@ const login = async (req: LoginRequest, res: Response) => {
   const { email, login, password } = req.body;
 
   if (!email || !login || !password) {
-    throw createHttpError(
-      400,
-      'Invalid values. Values expected for: email, login, password',
-    );
+    throw createHttpError(400, 'Email, login, and password are required');
   }
 
   const admin = await prisma.admin.findUnique({ where: { email } });
 
   if (!admin) {
-    throw createHttpError(404, 'Cannot find admin with this email');
+    throw createHttpError(404, 'Admin with the provided email is not found');
   }
 
   const isCorrectPassword = await bcrypt.compare(password, admin.password);
@@ -114,4 +109,22 @@ const logout = async (req: Request, res: Response) => {
   res.status(204).end();
 };
 
-export { register, login, logout };
+const deleteAdmin = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  if (!id || Array.isArray(id)) {
+    throw createHttpError(400, 'User ID is required');
+  }
+
+  const admin = await prisma.admin.findUnique({ where: { id } });
+
+  if (!admin) {
+    throw createHttpError(404, 'Admin is not found');
+  }
+
+  await prisma.admin.delete({ where: { id } });
+
+  res.status(204).end();
+};
+
+export { register, login, logout, deleteAdmin };

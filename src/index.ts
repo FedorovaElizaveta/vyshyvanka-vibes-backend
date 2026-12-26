@@ -5,6 +5,7 @@ import cors from 'cors';
 import { connectDB, disconnectDB } from './config/db.ts';
 import router from './routes/index.ts';
 import { errorHandler } from './middleware/errorHandler.ts';
+import { handleNonExistingRoute } from './middleware/handleNonExistingRoute.ts';
 
 connectDB();
 
@@ -30,7 +31,9 @@ const limiter = rateLimit({
 });
 
 app.use(limiter);
+
 app.use(router);
+app.use(handleNonExistingRoute);
 app.use(errorHandler);
 
 const server = app.listen(PORT, () => {

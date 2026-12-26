@@ -33,9 +33,10 @@ model User {
   id String @id @default(uuid())
   name String
   email String @unique
-  phoneNumber String
+  phoneNumber String?
   password String
   role Role @default(USER)
+  userPhoto String?
   createdAt DateTime @default(now())
 
   orders OrderInfo[]
@@ -72,7 +73,7 @@ model CustomOrderInfo {
   user User @relation(fields: [userId], references: [id])
 }
 
-model CollectionItem {
+model Collection {
   id String @id @default(uuid())
   name String
   price Int
@@ -84,11 +85,11 @@ model CollectionItem {
   updatedAt DateTime @updatedAt
 }
 
-model AskQuestion {
+model UserQuestions {
   id String @id @default(uuid())
   name String
   phoneNumber String
-  comment String?
+  question String
 }
 
 model Review {
@@ -98,5 +99,5 @@ model Review {
   userPhoto String?
   comment String
 
-  item CollectionItem @relation(fields: [collectionItemId], references: [id])
+  item Collection @relation(fields: [collectionItemId], references: [id])
 }
