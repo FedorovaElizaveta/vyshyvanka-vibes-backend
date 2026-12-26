@@ -20,6 +20,15 @@ interface LoginRequest extends Request {
   };
 }
 
+interface PatchUserRequest extends Request {
+  body: {
+    name: string;
+    email: string;
+    phoneNumber: string;
+    password: string;
+  };
+}
+
 const register = async (req: RegisterRequest, res: Response) => {
   const { name, email, phoneNumber, password } = req.body;
 
@@ -54,18 +63,15 @@ const register = async (req: RegisterRequest, res: Response) => {
 
   const token = generateToken(user.id, res);
 
+  const updatedUser = Object.fromEntries(
+    Object.entries(user).filter(([key]) => key !== 'password'),
+  );
+
   res.status(201).json({
     status: '201',
     message: 'User registred',
     data: {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        orders: user.orders,
-        customOrders: user.customOrders,
-      },
+      user: updatedUser,
       token,
     },
   });
@@ -99,18 +105,15 @@ const login = async (req: LoginRequest, res: Response) => {
   res.clearCookie('jwt');
   const token = generateToken(user.id, res);
 
+  const updatedUser = Object.fromEntries(
+    Object.entries(user).filter(([key]) => key !== 'password'),
+  );
+
   res.status(200).json({
     status: '200',
     message: 'User logged in',
     data: {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        orders: user.orders,
-        customOrders: user.customOrders,
-      },
+      user: updatedUser,
       token,
     },
   });
@@ -122,4 +125,47 @@ const logout = async (req: Request, res: Response) => {
   res.status(204).end();
 };
 
-export { register, login, logout };
+const patchUser = async (req: PatchUserRequest, res: Response) => {
+  const { id } = req.params;
+  const data = { ...req.body };
+
+  if (!id || Array.isArray(id)) {
+    throw createHttpError(400, 'Collection item ID is required');
+  }
+
+  const user = await prisma.user.findUnique({ where: { id } });
+
+  if (!user) {
+    throw createHttpError(404, 'User is not found');
+  }
+
+  const patchedUser = await prisma.user.update({ data, where: { id } });
+
+  res.status(200).json({
+    status: '200',
+    message: 'User info is updated',
+    data: patchedUser,
+  });
+};
+
+const deleteUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  if (!id || Array.isArray(id)) {
+    throw createHttpError(400, 'Collection item ID is required');
+  }
+
+  const user = await prisma.user.findUnique({ where: { id } });
+
+  if (!user) {
+    throw createHttpError(404, 'User is not found');
+  }
+
+  await prisma.user.delete({ where: { id } });
+
+  res.status(204).end();
+};
+
+// const patchUser = async (req, res) => {};
+
+export { register, login, logout, patchUser, deleteUser };

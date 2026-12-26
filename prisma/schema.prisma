@@ -8,8 +8,12 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Role {
+enum AdminRole {
   ADMIN
+  
+}
+
+enum UserRole{
   USER
 }
 
@@ -26,7 +30,10 @@ model Admin {
   email String @unique
   login String 
   password String
-  role Role @default(ADMIN)
+  role AdminRole @default(ADMIN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
@@ -35,12 +42,13 @@ model User {
   email String @unique
   phoneNumber String?
   password String
-  role Role @default(USER)
+  role UserRole @default(USER)
   userPhoto String?
-  createdAt DateTime @default(now())
-
   orders OrderInfo[]
   customOrders CustomOrderInfo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model OrderInfo {
@@ -81,6 +89,7 @@ model Collection {
   description String
   size Size
   reviews Review[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

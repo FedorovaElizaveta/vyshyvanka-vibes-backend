@@ -88,10 +88,7 @@ const patchColletionItem = async (req: PatchItemRequest, res: Response) => {
     throw createHttpError(404, 'Collection item is not found');
   }
 
-  const patchedItem = await prisma.collection.update({
-    data,
-    where: { id },
-  });
+  const patchedItem = await prisma.collection.update({ data, where: { id } });
 
   res.status(200).json({
     status: '200',

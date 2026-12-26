@@ -54,15 +54,17 @@ const register = async (req: RegisterRequest, res: Response) => {
 
   const token = generateToken(admin.id, res);
 
+  const updatedAdmin = Object.fromEntries(
+    Object.entries(admin).filter(
+      ([key]) => key !== 'login' && key !== 'password',
+    ),
+  );
+
   res.status(201).json({
     status: '201',
     message: 'Admin registered',
     data: {
-      user: {
-        id: admin.id,
-        login: admin.login,
-        role: admin.role,
-      },
+      user: updatedAdmin,
       token,
     },
   });
@@ -90,14 +92,17 @@ const login = async (req: LoginRequest, res: Response) => {
   res.clearCookie('jwt');
   const token = generateToken(admin.id, res);
 
+  const updatedAdmin = Object.fromEntries(
+    Object.entries(admin).filter(
+      ([key]) => key !== 'login' && key !== 'password',
+    ),
+  );
+
   res.status(200).json({
     status: '200',
     message: 'Admin logged in',
     data: {
-      user: {
-        id: admin.id,
-        email: admin.email,
-      },
+      user: updatedAdmin,
       token,
     },
   });
