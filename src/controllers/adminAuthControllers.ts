@@ -6,10 +6,11 @@ import createHttpError from 'http-errors';
 
 interface RegisterRequest extends Request {
   body: {
+    ownerEmail: string;
+    ownerPassword: string;
     email: string;
     login: string;
     password: string;
-    ownerPassword: string;
   };
 }
 
@@ -21,18 +22,28 @@ interface LoginRequest extends Request {
   };
 }
 
-const register = async (req: RegisterRequest, res: Response) => {
-  const { email, login, password, ownerPassword } = req.body;
+interface DeleteAdminRequest extends Request {
+  body: {
+    ownerEmail: string;
+    ownerPassword: string;
+  };
+}
 
-  if (!email || !login || !password || !ownerPassword) {
+const register = async (req: RegisterRequest, res: Response) => {
+  const { ownerEmail, ownerPassword, email, login, password } = req.body;
+
+  if (!ownerEmail || !ownerPassword || !email || !login || !password) {
     throw createHttpError(
       400,
-      'Email, login, password, and owner password are required',
+      'Owner email and password, adimin email, login, and password are required',
     );
   }
 
-  if (ownerPassword !== process.env.OWNER_PASSWORD) {
-    throw createHttpError(400, 'Invalid owner password');
+  if (
+    ownerEmail !== process.env.OWNER_EMAIL ||
+    ownerPassword !== process.env.OWNER_PASSWORD
+  ) {
+    throw createHttpError(400, 'Invalid owner email or password');
   }
 
   const adminExists = await prisma.admin.findUnique({ where: { email } });
@@ -114,11 +125,22 @@ const logout = async (req: Request, res: Response) => {
   res.status(204).end();
 };
 
-const deleteAdmin = async (req: Request, res: Response) => {
+const deleteAdmin = async (req: DeleteAdminRequest, res: Response) => {
   const { id } = req.params;
+  const { ownerEmail, ownerPassword } = req.body;
 
-  if (!id || Array.isArray(id)) {
-    throw createHttpError(400, 'User ID is required');
+  if (!id || Array.isArray(id) || !ownerEmail || !ownerPassword) {
+    throw createHttpError(
+      400,
+      'Owner email, password, and user ID are required',
+    );
+  }
+
+  if (
+    ownerEmail !== process.env.OWNER_EMAIL ||
+    ownerPassword !== process.env.OWNER_PASSWORD
+  ) {
+    throw createHttpError(400, 'Invalid owner email or password');
   }
 
   const admin = await prisma.admin.findUnique({ where: { id } });
