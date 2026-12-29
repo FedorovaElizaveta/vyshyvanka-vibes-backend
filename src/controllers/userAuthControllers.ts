@@ -139,12 +139,20 @@ const patchUser = async (req: PatchUserRequest, res: Response) => {
     throw createHttpError(404, 'User is not found');
   }
 
-  const patchedUser = await prisma.user.update({ data, where: { id } });
+  const patchedUser = await prisma.user.update({
+    data,
+    where: { id },
+    include: { orders: true, customOrders: true },
+  });
+
+  const updatedUser = Object.fromEntries(
+    Object.entries(patchedUser).filter(([key]) => key !== 'password'),
+  );
 
   res.status(200).json({
     status: '200',
     message: 'User info is updated',
-    data: patchedUser,
+    data: updatedUser,
   });
 };
 
@@ -165,7 +173,5 @@ const deleteUser = async (req: Request, res: Response) => {
 
   res.status(204).end();
 };
-
-// const patchUser = async (req, res) => {};
 
 export { register, login, logout, patchUser, deleteUser };
